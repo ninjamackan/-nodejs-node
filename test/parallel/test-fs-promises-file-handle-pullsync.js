@@ -12,9 +12,11 @@ const {
   bytesSync,
   pipeToSync,
   pullSync,
+} = require('stream/iter');
+const {
   compressGzipSync,
   decompressGzipSync,
-} = require('stream/iter');
+} = require('zlib/iter');
 
 tmpdir.refresh();
 

@@ -8,6 +8,8 @@ const {
   pullSync,
   bytesSync,
   textSync,
+} = require('stream/iter');
+const {
   compressGzipSync,
   compressDeflateSync,
   compressBrotliSync,
@@ -16,7 +18,7 @@ const {
   decompressDeflateSync,
   decompressBrotliSync,
   decompressZstdSync,
-} = require('stream/iter');
+} = require('zlib/iter');
 
 // =============================================================================
 // Helper: sync compress then decompress, verify round-trip equality

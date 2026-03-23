@@ -8,6 +8,8 @@ const {
   pull,
   bytes,
   text,
+} = require('stream/iter');
+const {
   compressGzip,
   compressDeflate,
   compressBrotli,
@@ -16,7 +18,7 @@ const {
   decompressDeflate,
   decompressBrotli,
   decompressZstd,
-} = require('stream/iter');
+} = require('zlib/iter');
 
 // =============================================================================
 // Helper: compress then decompress, verify round-trip equality

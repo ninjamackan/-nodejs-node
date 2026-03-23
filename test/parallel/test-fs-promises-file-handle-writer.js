@@ -9,8 +9,10 @@ const path = require('path');
 const tmpdir = require('../common/tmpdir');
 const {
   pipeTo, text,
-  compressGzip, decompressGzip,
 } = require('stream/iter');
+const {
+  compressGzip, decompressGzip,
+} = require('zlib/iter');
 
 tmpdir.refresh();
 

@@ -10,9 +10,11 @@ const {
   bytes, bytesSync, text, textSync,
   arrayBuffer, arrayBufferSync, array, arraySync,
   tap, tapSync,
+} = require('stream/iter');
+const {
   compressGzip, compressBrotli, compressZstd,
   decompressGzip, decompressBrotli, decompressZstd,
-} = require('stream/iter');
+} = require('zlib/iter');
 
 // =============================================================================
 // push() validation

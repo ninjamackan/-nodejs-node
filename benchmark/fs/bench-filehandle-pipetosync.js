@@ -30,13 +30,13 @@ function main({ compression, filesize, n }) {
   }
   closeSync(fd);
 
+  const { pipeToSync } = require('stream/iter');
   const {
-    pipeToSync,
     compressGzipSync,
     compressDeflateSync,
     compressBrotliSync,
     compressZstdSync,
-  } = require('stream/iter');
+  } = require('zlib/iter');
   const { open } = fs.promises;
 
   const compressFactory = {

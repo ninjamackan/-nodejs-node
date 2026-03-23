@@ -153,7 +153,7 @@ async function runWebStream() {
 // Pull/iter path: pull() with uppercase transform + selected compression
 // ---------------------------------------------------------------------------
 async function benchPull(n, filesize, compression) {
-  const iter = require('stream/iter');
+  const iter = require('zlib/iter');
 
   const compressFactory = {
     gzip: iter.compressGzip,

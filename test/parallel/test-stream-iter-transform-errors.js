@@ -7,11 +7,13 @@ const {
   from,
   pull,
   bytes,
+} = require('stream/iter');
+const {
   decompressGzip,
   decompressDeflate,
   decompressBrotli,
   decompressZstd,
-} = require('stream/iter');
+} = require('zlib/iter');
 
 // =============================================================================
 // Decompression of corrupt data

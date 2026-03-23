@@ -414,7 +414,8 @@ enabled.
 
 ```mjs
 import { open } from 'node:fs/promises';
-import { text, compressGzip } from 'node:stream/iter';
+import { text } from 'node:stream/iter';
+import { compressGzip } from 'node:zlib/iter';
 
 const fh = await open('input.txt', 'r');
 
@@ -432,7 +433,8 @@ const compressed = fh3.pull(compressGzip(), { autoClose: true });
 
 ```cjs
 const { open } = require('node:fs/promises');
-const { text, compressGzip } = require('node:stream/iter');
+const { text } = require('node:stream/iter');
+const { compressGzip } = require('node:zlib/iter');
 
 async function run() {
   const fh = await open('input.txt', 'r');
@@ -486,9 +488,8 @@ enabled.
 
 ```mjs
 import { open } from 'node:fs/promises';
-import {
-  textSync, pipeToSync, compressGzipSync, decompressGzipSync,
-} from 'node:stream/iter';
+import { textSync, pipeToSync } from 'node:stream/iter';
+import { compressGzipSync, decompressGzipSync } from 'node:zlib/iter';
 
 const fh = await open('input.txt', 'r');
 
@@ -503,9 +504,8 @@ pipeToSync(src.pullSync(compressGzipSync(), { autoClose: true }), dst.writer({ a
 
 ```cjs
 const { open } = require('node:fs/promises');
-const {
-  textSync, pipeToSync, compressGzipSync, decompressGzipSync,
-} = require('node:stream/iter');
+const { textSync, pipeToSync } = require('node:stream/iter');
+const { compressGzipSync, decompressGzipSync } = require('node:zlib/iter');
 
 async function run() {
   const fh = await open('input.txt', 'r');
@@ -1084,7 +1084,8 @@ enabled.
 
 ```mjs
 import { open } from 'node:fs/promises';
-import { from, pipeTo, compressGzip } from 'node:stream/iter';
+import { from, pipeTo } from 'node:stream/iter';
+import { compressGzip } from 'node:zlib/iter';
 
 // Async pipeline
 const fh = await open('output.gz', 'w');
@@ -1101,7 +1102,8 @@ await dst.close();
 
 ```cjs
 const { open } = require('node:fs/promises');
-const { from, pipeTo, compressGzip } = require('node:stream/iter');
+const { from, pipeTo } = require('node:stream/iter');
+const { compressGzip } = require('node:zlib/iter');
 
 async function run() {
   // Async pipeline

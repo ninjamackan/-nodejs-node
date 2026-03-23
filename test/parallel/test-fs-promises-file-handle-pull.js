@@ -341,7 +341,7 @@ async function testPullStartLimitWithTransforms() {
 
   const fh = await open(filePath, 'r');
   try {
-    const { compressGzip, decompressGzip } = require('stream/iter');
+    const { compressGzip, decompressGzip } = require('zlib/iter');
     const compressed = fh.pull(compressGzip(), { start: 3, limit: 6 });
     const decompressed = await text(
       require('stream/iter').pull(compressed, decompressGzip()));

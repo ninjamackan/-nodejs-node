@@ -10,6 +10,8 @@ const {
   pull,
   bytes,
   text,
+} = require('stream/iter');
+const {
   compressGzip,
   compressDeflate,
   compressBrotli,
@@ -18,7 +20,7 @@ const {
   decompressDeflate,
   decompressBrotli,
   decompressZstd,
-} = require('stream/iter');
+} = require('zlib/iter');
 
 // =============================================================================
 // Cross-compatibility: verify gzip/deflate output is compatible with zlib

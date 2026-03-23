@@ -80,7 +80,8 @@ function benchWebStream(chunk, datasize, n, totalOps) {
 }
 
 function benchIter(chunk, datasize, n, totalOps) {
-  const { pipeTo, compressGzip, decompressGzip } = require('stream/iter');
+  const { pipeTo } = require('stream/iter');
+  const { compressGzip, decompressGzip } = require('zlib/iter');
 
   async function run() {
     let remaining = datasize;

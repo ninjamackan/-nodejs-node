@@ -11,6 +11,8 @@ const {
   pull,
   bytes,
   text,
+} = require('stream/iter');
+const {
   compressGzip,
   decompressGzip,
   compressDeflate,
@@ -19,7 +21,7 @@ const {
   decompressBrotli,
   compressZstd,
   decompressZstd,
-} = require('stream/iter');
+} = require('zlib/iter');
 const { constants } = require('zlib');
 
 async function roundTrip(input, compress, decompress) {

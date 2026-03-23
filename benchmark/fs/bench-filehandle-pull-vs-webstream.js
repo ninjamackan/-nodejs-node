@@ -1,4 +1,3 @@
-// Flags: --experimental-stream-iter
 // Compare FileHandle.createReadStream() vs readableWebStream() vs pull()
 // reading a large file through two transforms: uppercase then compress.
 'use strict';
@@ -18,6 +17,7 @@ const bench = common.createBenchmark(main, {
   filesize: [1024 * 1024, 16 * 1024 * 1024, 64 * 1024 * 1024],
   n: [5],
 }, {
+  flags: ['--experimental-stream-iter'],
   // Classic and webstream only support gzip (native zlib / CompressionStream).
   // Brotli, deflate, zstd are pull-only via stream/iter transforms.
   combinationFilter({ api, compression }) {

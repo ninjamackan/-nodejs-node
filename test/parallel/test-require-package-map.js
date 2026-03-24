@@ -28,7 +28,7 @@ writeFileSync(fileUrlFixturePath, JSON.stringify({
   },
 }));
 
-describe('CJS: --experimental-package-map', () => {
+describe('CJS: --experimental-package-map', { concurrency: !process.env.TEST_PARALLEL }, () => {
 
   describe('basic resolution', () => {
     it('resolves require() through package map', () => {

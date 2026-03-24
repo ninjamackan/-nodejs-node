@@ -39,9 +39,9 @@ describe('--experimental-package-map CLI behavior', () => {
       encoding: 'utf8',
     });
 
-    assert.strictEqual(status, 0);
     assert.match(stderr, /ExperimentalWarning/);
     assert.match(stderr, /[Pp]ackage map/);
+    assert.strictEqual(status, 0);
   });
 
   it('accepts relative path', () => {

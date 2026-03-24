@@ -953,7 +953,7 @@ See [the package examples repository][] for details.
 added: REPLACEME
 -->
 
-> Stability: 1 - Experimental
+> Stability: 1 - Experimental. Enable this API with [`--experimental-package-map`][].
 
 Package maps provide a mechanism to control package resolution without relying
 on the `node_modules` folder structure. When enabled via the
@@ -968,15 +968,6 @@ This feature is useful for:
   dependencies (phantom dependencies).
 * **Multiple versions**: Allow different packages to depend on different
   versions of the same dependency.
-
-### Enabling package maps
-
-Package maps are enabled by passing the `--experimental-package-map` flag
-with a path to the configuration file:
-
-```bash
-node --experimental-package-map=./package-map.json app.js
-```
 
 ### Configuration file format
 
@@ -1107,7 +1098,7 @@ originates from:
 
 In the example above both `lib-old` and `lib-new` use the same `./lib` folder to
 store their sources, the only difference being in which version of `react` they'll
-access when performing require calls.
+access when performing `require` calls or using `import`.
 
 Because multiple package entries share the same path, resolving a bare specifier
 from a file within that path is ambiguous unless the originating package ID is
@@ -1119,21 +1110,6 @@ To support this pattern, implementers must key module instances by package ID
 and propagate it from each resolution result to subsequent resolution requests.
 This ensures that when `lib` requires `react`, the runtime knows whether the
 request comes from `lib-old` or `lib-new` and can select the correct dependency.
-
-### CommonJS and ES modules
-
-Package maps work with both CommonJS (`require()`) and ES modules (`import`).
-The resolution behavior is identical for both module systems.
-
-```cjs
-// CommonJS
-const utils = require('@myorg/utils');
-```
-
-```mjs
-// ES modules
-import utils from '@myorg/utils';
-```
 
 ### Interaction with other resolution
 

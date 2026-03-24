@@ -1234,9 +1234,8 @@ location of a JSON configuration file that defines package resolution mappings.
 node --experimental-package-map=./package-map.json app.js
 ```
 
-When enabled, bare specifier resolution consults the package map before
-falling back to standard `node_modules` resolution. This allows explicit
-control over which packages can import which dependencies.
+When enabled, bare specifier resolution consults the package map for resolution.
+This allows explicit control over which packages can import which dependencies.
 
 See [Package maps][] for details on the configuration file format and
 resolution algorithm.

@@ -41,7 +41,7 @@ describe('--experimental-package-map CLI behavior', () => {
 
     assert.match(stderr, /ExperimentalWarning/);
     assert.match(stderr, /[Pp]ackage map/);
-    assert.strictEqual(status, 0);
+    assert.strictEqual(status, 0, stderr);
   });
 
   it('accepts relative path', () => {
@@ -79,9 +79,9 @@ describe('--experimental-package-map CLI behavior', () => {
       encoding: 'utf8',
     });
 
-    assert.strictEqual(status, 0);
     assert.doesNotMatch(stderr, /ExperimentalWarning/);
     assert.doesNotMatch(stderr, /[Pp]ackage map/);
+    assert.strictEqual(status, 0, stderr);
   });
 
   it('can be combined with other flags', () => {

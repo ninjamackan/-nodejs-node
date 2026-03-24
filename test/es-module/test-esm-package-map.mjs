@@ -40,7 +40,7 @@ describe('ESM: --experimental-package-map', () => {
       ], { cwd: fixtures.path('package-map/root') });
 
       assert.match(stdout, /dep-a-value/);
-      assert.strictEqual(code, 0);
+      assert.strictEqual(code, 0, stderr);
     });
 
     it('resolves a subpath export', async () => {
@@ -51,8 +51,8 @@ describe('ESM: --experimental-package-map', () => {
         `import util from 'dep-a/lib/util'; console.log(util);`,
       ], { cwd: fixtures.path('package-map/root') });
 
-      assert.strictEqual(code, 0, stderr);
       assert.match(stdout, /dep-a-util/);
+      assert.strictEqual(code, 0, stderr);
     });
 
     it('resolves transitive dependency from allowed package', async () => {
@@ -64,8 +64,8 @@ describe('ESM: --experimental-package-map', () => {
         `import depB from 'dep-b'; console.log(depB);`,
       ], { cwd: fixtures.path('package-map/root') });
 
-      assert.strictEqual(code, 0, stderr);
       assert.match(stdout, /dep-b using dep-a-value/);
+      assert.strictEqual(code, 0, stderr);
     });
   });
 
@@ -80,8 +80,8 @@ describe('ESM: --experimental-package-map', () => {
         `import fs from 'node:fs'; console.log(typeof fs.readFileSync);`,
       ], { cwd: fixtures.path('package-map/root') });
 
-      assert.strictEqual(code, 0, stderr);
       assert.match(stdout, /function/);
+      assert.strictEqual(code, 0, stderr);
     });
 
     it('throws when parent not in map', async () => {
@@ -92,8 +92,8 @@ describe('ESM: --experimental-package-map', () => {
         `import dep from 'dep-a'; console.log(dep);`,
       ], { cwd: '/tmp' });  // Not in any mapped package
 
-      assert.notStrictEqual(code, 0);
       assert.match(stderr, /ERR_PACKAGE_MAP_EXTERNAL_FILE/);
+      assert.notStrictEqual(code, 0, stderr);
     });
   });
 
@@ -108,8 +108,8 @@ describe('ESM: --experimental-package-map', () => {
         '--eval', `import x from 'dep-a';`,
       ], { cwd: fixtures.path('package-map/root') });
 
-      assert.notStrictEqual(code, 0);
       assert.match(stderr, /ERR_PACKAGE_MAP_INVALID/);
+      assert.notStrictEqual(code, 0, stderr);
     });
 
     it('throws ERR_PACKAGE_MAP_INVALID for missing packages field', async () => {
@@ -120,9 +120,9 @@ describe('ESM: --experimental-package-map', () => {
         '--eval', `import x from 'dep-a';`,
       ], { cwd: fixtures.path('package-map/root') });
 
-      assert.notStrictEqual(code, 0);
       assert.match(stderr, /ERR_PACKAGE_MAP_INVALID/);
       assert.match(stderr, /packages/);
+      assert.notStrictEqual(code, 0, stderr);
     });
 
     it('throws ERR_PACKAGE_MAP_KEY_NOT_FOUND for undefined dependency key', async () => {
@@ -134,8 +134,8 @@ describe('ESM: --experimental-package-map', () => {
         `import x from 'nonexistent';`,
       ], { cwd: fixtures.path('package-map/root') });
 
-      assert.notStrictEqual(code, 0);
       assert.match(stderr, /ERR_PACKAGE_MAP_KEY_NOT_FOUND/);
+      assert.notStrictEqual(code, 0, stderr);
     });
 
     it('throws for non-existent map file', async () => {
@@ -145,9 +145,9 @@ describe('ESM: --experimental-package-map', () => {
         '--eval', `import x from 'dep-a';`,
       ], { cwd: fixtures.path('package-map/root') });
 
-      assert.notStrictEqual(code, 0);
       assert.match(stderr, /ERR_PACKAGE_MAP_INVALID/);
       assert.match(stderr, /not found/);
+      assert.notStrictEqual(code, 0, stderr);
     });
 
     it('throws ERR_PACKAGE_MAP_INVALID for unsupported URL scheme in path', async () => {
@@ -158,10 +158,10 @@ describe('ESM: --experimental-package-map', () => {
         '--eval', `import x from 'dep-a';`,
       ], { cwd: fixtures.path('package-map/root') });
 
-      assert.notStrictEqual(code, 0);
       assert.match(stderr, /ERR_PACKAGE_MAP_INVALID/);
       assert.match(stderr, /unsupported URL scheme/);
       assert.match(stderr, /https:\/\//);
+      assert.notStrictEqual(code, 0, stderr);
     });
 
     it('accepts file:// URLs in path', async () => {
@@ -172,8 +172,8 @@ describe('ESM: --experimental-package-map', () => {
         `import dep from 'dep-a'; console.log(dep);`,
       ], { cwd: fixtures.path('package-map/root') });
 
-      assert.strictEqual(code, 0, stderr);
       assert.match(stdout, /dep-a-value/);
+      assert.strictEqual(code, 0, stderr);
     });
 
     it('throws ERR_PACKAGE_MAP_INVALID for duplicate package paths', async () => {
@@ -184,10 +184,10 @@ describe('ESM: --experimental-package-map', () => {
         '--eval', `import x from 'dep-a';`,
       ], { cwd: fixtures.path('package-map/root') });
 
-      assert.notStrictEqual(code, 0);
       assert.match(stderr, /ERR_PACKAGE_MAP_INVALID/);
       assert.match(stderr, /pkg-a/);
       assert.match(stderr, /pkg-b/);
+      assert.notStrictEqual(code, 0, stderr);
     });
   });
 
@@ -201,8 +201,8 @@ describe('ESM: --experimental-package-map', () => {
         `import fs from 'node:fs'; console.log('ok');`,
       ]);
 
-      assert.strictEqual(code, 0, stderr);
       assert.match(stdout, /ok/);
+      assert.strictEqual(code, 0, stderr);
     });
   });
 
@@ -217,8 +217,8 @@ describe('ESM: --experimental-package-map', () => {
         `import { format } from 'dep-a'; console.log(format);`,
       ], { cwd: fixtures.path('package-map/root') });
 
-      assert.strictEqual(code, 0, stderr);
       assert.match(stdout, /esm/);  // Should get ESM export
+      assert.strictEqual(code, 0, stderr);
     });
 
     it('respects pattern exports', async () => {
@@ -229,8 +229,8 @@ describe('ESM: --experimental-package-map', () => {
         `import util from 'dep-a/lib/util'; console.log(util);`,
       ], { cwd: fixtures.path('package-map/root') });
 
-      assert.strictEqual(code, 0, stderr);
       assert.match(stdout, /dep-a-util/);
+      assert.strictEqual(code, 0, stderr);
     });
   });
 
@@ -245,9 +245,9 @@ describe('ESM: --experimental-package-map', () => {
         `import dep from 'dep-a';`,
       ], { cwd: fixtures.path('package-map/root') });
 
-      assert.strictEqual(code, 0);
       assert.match(stderr, /ExperimentalWarning/);
       assert.match(stderr, /Package map/i);
+      assert.strictEqual(code, 0, stderr);
     });
   });
 
@@ -266,8 +266,8 @@ describe('ESM: --experimental-package-map', () => {
         `import pkg from 'pkg'; console.log(pkg);`,
       ], { cwd: fixtures.path('package-map/pkg-other') });
 
-      assert.strictEqual(code, 0, stderr);
       assert.match(stdout, /pkg-value/);
+      assert.strictEqual(code, 0, stderr);
     });
   });
 
@@ -283,8 +283,8 @@ describe('ESM: --experimental-package-map', () => {
         `import dep from 'dep-a'; console.log(dep);`,
       ], { cwd: fixtures.path('package-map/nested-project/src') });
 
-      assert.strictEqual(code, 0, stderr);
       assert.match(stdout, /dep-a-value/);
+      assert.strictEqual(code, 0, stderr);
     });
   });
 
@@ -303,9 +303,9 @@ describe('ESM: --experimental-package-map', () => {
         `import app18 from 'app-18'; import app19 from 'app-19'; console.log(app18); console.log(app19);`,
       ], { cwd: fixtures.path('package-map/root') });
 
-      assert.strictEqual(code, 0, stderr);
       assert.match(stdout, /app-18 using react 18/);
       assert.match(stdout, /app-19 using react 19/);
+      assert.strictEqual(code, 0, stderr);
     });
   });
 
@@ -325,8 +325,8 @@ describe('ESM: --experimental-package-map', () => {
         `import inner from 'inner'; console.log(inner);`,
       ], { cwd: fixtures.path('package-map/root') });
 
-      assert.strictEqual(code, 0, stderr);
       assert.match(stdout, /inner using dep-a-value/);
+      assert.strictEqual(code, 0, stderr);
     });
 
     it('falls back for undeclared dependency in nested package parent', async () => {
@@ -339,8 +339,8 @@ describe('ESM: --experimental-package-map', () => {
         `import dep from 'dep-a';`,
       ], { cwd: fixtures.path('package-map/root') });
 
-      assert.notStrictEqual(code, 0);
       assert.match(stderr, /ERR_MODULE_NOT_FOUND/);
+      assert.notStrictEqual(code, 0, stderr);
     });
   });
 });

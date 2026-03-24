@@ -41,8 +41,8 @@ describe('CJS: --experimental-package-map', { concurrency: !process.env.TEST_PAR
         encoding: 'utf8',
       });
 
-      assert.strictEqual(status, 0, stderr);
       assert.match(stdout, /dep-a-value/);
+      assert.strictEqual(status, 0, stderr);
     });
 
     it('resolves subpath require()', () => {
@@ -55,8 +55,8 @@ describe('CJS: --experimental-package-map', { concurrency: !process.env.TEST_PAR
         encoding: 'utf8',
       });
 
-      assert.strictEqual(status, 0, stderr);
       assert.match(stdout, /dep-a-util/);
+      assert.strictEqual(status, 0, stderr);
     });
 
     it('resolves transitive dependencies', () => {
@@ -69,8 +69,8 @@ describe('CJS: --experimental-package-map', { concurrency: !process.env.TEST_PAR
         encoding: 'utf8',
       });
 
-      assert.strictEqual(status, 0, stderr);
       assert.match(stdout, /dep-b using dep-a-value/);
+      assert.strictEqual(status, 0, stderr);
     });
   });
 
@@ -85,8 +85,8 @@ describe('CJS: --experimental-package-map', { concurrency: !process.env.TEST_PAR
         encoding: 'utf8',
       });
 
-      assert.strictEqual(status, 0, stderr);
       assert.match(stdout, /function/);
+      assert.strictEqual(status, 0, stderr);
     });
 
     it('throws when parent not in map', () => {
@@ -99,8 +99,8 @@ describe('CJS: --experimental-package-map', { concurrency: !process.env.TEST_PAR
         encoding: 'utf8',
       });
 
-      assert.notStrictEqual(status, 0);
       assert.match(stderr, /ERR_PACKAGE_MAP_EXTERNAL_FILE/);
+      assert.notStrictEqual(status, 0, stderr);
     });
   });
 
@@ -116,8 +116,8 @@ describe('CJS: --experimental-package-map', { concurrency: !process.env.TEST_PAR
         encoding: 'utf8',
       });
 
-      assert.notStrictEqual(status, 0);
       assert.match(stderr, /ERR_PACKAGE_MAP_INVALID/);
+      assert.notStrictEqual(status, 0, stderr);
     });
 
     it('throws for missing packages field', () => {
@@ -131,8 +131,8 @@ describe('CJS: --experimental-package-map', { concurrency: !process.env.TEST_PAR
         encoding: 'utf8',
       });
 
-      assert.notStrictEqual(status, 0);
       assert.match(stderr, /ERR_PACKAGE_MAP_INVALID/);
+      assert.notStrictEqual(status, 0, stderr);
     });
 
     it('throws for unsupported URL scheme in path', () => {
@@ -146,10 +146,10 @@ describe('CJS: --experimental-package-map', { concurrency: !process.env.TEST_PAR
         encoding: 'utf8',
       });
 
-      assert.notStrictEqual(status, 0);
       assert.match(stderr, /ERR_PACKAGE_MAP_INVALID/);
       assert.match(stderr, /unsupported URL scheme/);
       assert.match(stderr, /https:\/\//);
+      assert.notStrictEqual(status, 0, stderr);
     });
 
     it('accepts file:// URLs in path', () => {
@@ -162,8 +162,8 @@ describe('CJS: --experimental-package-map', { concurrency: !process.env.TEST_PAR
         encoding: 'utf8',
       });
 
-      assert.strictEqual(status, 0, stderr);
       assert.match(stdout, /dep-a-value/);
+      assert.strictEqual(status, 0, stderr);
     });
 
     it('throws for duplicate package paths', () => {
@@ -177,10 +177,10 @@ describe('CJS: --experimental-package-map', { concurrency: !process.env.TEST_PAR
         encoding: 'utf8',
       });
 
-      assert.notStrictEqual(status, 0);
       assert.match(stderr, /ERR_PACKAGE_MAP_INVALID/);
       assert.match(stderr, /pkg-a/);
       assert.match(stderr, /pkg-b/);
+      assert.notStrictEqual(status, 0, stderr);
     });
   });
 
@@ -195,8 +195,8 @@ describe('CJS: --experimental-package-map', { concurrency: !process.env.TEST_PAR
         encoding: 'utf8',
       });
 
-      assert.strictEqual(status, 0, stderr);
       assert.match(stdout, /cjs/);  // Should get CJS export
+      assert.strictEqual(status, 0, stderr);
     });
   });
 
@@ -209,8 +209,8 @@ describe('CJS: --experimental-package-map', { concurrency: !process.env.TEST_PAR
         encoding: 'utf8',
       });
 
-      assert.strictEqual(status, 0, stderr);
       assert.match(stdout, /ok/);
+      assert.strictEqual(status, 0, stderr);
     });
   });
 
@@ -229,8 +229,8 @@ describe('CJS: --experimental-package-map', { concurrency: !process.env.TEST_PAR
         encoding: 'utf8',
       });
 
-      assert.strictEqual(status, 0, stderr);
       assert.match(stdout, /pkg-value/);
+      assert.strictEqual(status, 0, stderr);
     });
   });
 
@@ -246,8 +246,8 @@ describe('CJS: --experimental-package-map', { concurrency: !process.env.TEST_PAR
         encoding: 'utf8',
       });
 
-      assert.strictEqual(status, 0, stderr);
       assert.match(stdout, /dep-a-value/);
+      assert.strictEqual(status, 0, stderr);
     });
   });
 
@@ -266,9 +266,9 @@ describe('CJS: --experimental-package-map', { concurrency: !process.env.TEST_PAR
         encoding: 'utf8',
       });
 
-      assert.strictEqual(status, 0, stderr);
       assert.match(stdout, /app-18 using react 18/);
       assert.match(stdout, /app-19 using react 19/);
+      assert.strictEqual(status, 0, stderr);
     });
   });
 
@@ -288,8 +288,8 @@ describe('CJS: --experimental-package-map', { concurrency: !process.env.TEST_PAR
         encoding: 'utf8',
       });
 
-      assert.strictEqual(status, 0, stderr);
       assert.match(stdout, /inner using dep-a-value/);
+      assert.strictEqual(status, 0, stderr);
     });
 
     it('falls back for undeclared dependency in nested package parent', () => {
@@ -304,8 +304,8 @@ describe('CJS: --experimental-package-map', { concurrency: !process.env.TEST_PAR
         encoding: 'utf8',
       });
 
-      assert.notStrictEqual(status, 0);
       assert.match(stderr, /Cannot find module/);
+      assert.notStrictEqual(status, 0);
     });
   });
 });

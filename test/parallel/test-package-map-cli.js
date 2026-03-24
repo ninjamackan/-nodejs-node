@@ -25,8 +25,8 @@ describe('--experimental-package-map CLI behavior', () => {
       },
     });
 
-    assert.strictEqual(status, 0, stderr);
     assert.match(stdout, /dep-a-value/);
+    assert.strictEqual(status, 0, stderr);
   });
 
   it('emits experimental warning on first use', () => {
@@ -55,8 +55,8 @@ describe('--experimental-package-map CLI behavior', () => {
     });
 
     // Relative path ../package-map.json resolved from cwd (root/)
-    assert.strictEqual(status, 0, stderr);
     assert.match(stdout, /dep-a-value/);
+    assert.strictEqual(status, 0, stderr);
   });
 
   it('accepts absolute path', () => {
@@ -95,9 +95,9 @@ describe('--experimental-package-map CLI behavior', () => {
       encoding: 'utf8',
     });
 
-    assert.strictEqual(status, 0, stderr);
     assert.match(stdout, /dep-a-value/);
     // Warning should be suppressed
     assert.doesNotMatch(stderr, /ExperimentalWarning/);
+    assert.strictEqual(status, 0, stderr);
   });
 });

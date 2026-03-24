@@ -1,10 +1,11 @@
 'use strict';
 
-require('../common');
+const common = require('../common');
 const fixtures = require('../common/fixtures');
 const assert = require('node:assert');
 const { spawnSync } = require('node:child_process');
-const { writeFileSync } = require('node:fs');
+const { symlinkSync, writeFileSync } = require('node:fs');
+const path = require('node:path');
 const { describe, it } = require('node:test');
 const { pathToFileURL } = require('node:url');
 const tmpdir = require('../common/tmpdir');
@@ -333,6 +334,30 @@ describe('CJS: --experimental-package-map', { concurrency: !process.env.TEST_PAR
 
       assert.match(stderr, /Cannot find module/);
       assert.notStrictEqual(status, 0);
+    });
+  });
+
+  describe('symlink in ancestor of package map', {
+    skip: !common.canCreateSymLink() && 'insufficient privileges for symlinks',
+  }, () => {
+    const symlinkDir = tmpdir.resolve('symlinked-package-map-cjs');
+    symlinkSync(fixtures.path('package-map'), symlinkDir, 'dir');
+
+    it('resolves through a symlinked ancestor directory', () => {
+      const symlinkMapPath = path.join(symlinkDir, 'package-map.json');
+      const { status, stdout, stderr } = spawnSync(process.execPath, [
+        '--no-warnings',
+        '--experimental-package-map', symlinkMapPath,
+        '-e',
+        `const dep = require('dep-a'); console.log(dep.default);`,
+      ], {
+        cwd: fixtures.path('package-map/root'),
+        encoding: 'utf8',
+      });
+
+      assert.strictEqual(stderr, '');
+      assert.match(stdout, /dep-a-value/);
+      assert.strictEqual(status, 0, stderr);
     });
   });
 });

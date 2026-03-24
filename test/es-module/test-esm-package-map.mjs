@@ -1,8 +1,9 @@
-import { spawnPromisified } from '../common/index.mjs';
+import { canCreateSymLink, spawnPromisified } from '../common/index.mjs';
 import * as fixtures from '../common/fixtures.mjs';
 import tmpdir from '../common/tmpdir.js';
 import assert from 'node:assert';
-import { writeFileSync } from 'node:fs';
+import { symlinkSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
 import { execPath } from 'node:process';
 import { describe, it } from 'node:test';
 import { pathToFileURL } from 'node:url';
@@ -373,6 +374,30 @@ describe('ESM: --experimental-package-map', () => {
 
       assert.match(stderr, /ERR_MODULE_NOT_FOUND/);
       assert.notStrictEqual(code, 0, stderr);
+    });
+  });
+
+  // =========== Symlink in Ancestor ===========
+
+  describe('symlink in ancestor of package map', {
+    skip: !canCreateSymLink() && 'insufficient privileges for symlinks',
+  }, () => {
+    const symlinkDir = tmpdir.resolve('symlinked-package-map-esm');
+    symlinkSync(fixtures.path('package-map'), symlinkDir, 'dir');
+
+    it('resolves through a symlinked ancestor directory', async () => {
+      const symlinkMapPath = path.join(symlinkDir, 'package-map.json');
+      const { code, stdout, stderr } = await spawnPromisified(execPath, [
+        '--no-warnings',
+        '--experimental-package-map', symlinkMapPath,
+        '--input-type=module',
+        '--eval',
+        `import dep from 'dep-a'; console.log(dep);`,
+      ], { cwd: fixtures.path('package-map/root') });
+
+      assert.strictEqual(stderr, '');
+      assert.match(stdout, /dep-a-value/);
+      assert.strictEqual(code, 0, stderr);
     });
   });
 });

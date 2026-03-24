@@ -966,8 +966,8 @@ This feature is useful for:
   packages without symlinks or hoisting complexities.
 * **Dependency isolation**: Prevent packages from accessing undeclared
   dependencies (phantom dependencies).
-* **Multiple versions**: Allow different packages to depend on different
-  versions of the same dependency.
+* **Low filesystem coupling**: The package resolution algorithm runs without
+  inspecting the filesystem, relying instead on static data tables.
 
 ### Configuration file format
 

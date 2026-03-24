@@ -14,6 +14,7 @@ describe('--experimental-package-map CLI behavior', () => {
 
   it('works via NODE_OPTIONS', onlyIfNodeOptionsSupport, () => {
     const { status, stdout, stderr } = spawnSync(process.execPath, [
+      '--no-warnings',
       '-e',
       `const dep = require('dep-a'); console.log(dep);`,
     ], {
@@ -25,6 +26,7 @@ describe('--experimental-package-map CLI behavior', () => {
       },
     });
 
+    assert.strictEqual(stderr, '');
     assert.match(stdout, /dep-a-value/);
     assert.strictEqual(status, 0, stderr);
   });
@@ -46,6 +48,7 @@ describe('--experimental-package-map CLI behavior', () => {
 
   it('accepts relative path', () => {
     const { status, stdout, stderr } = spawnSync(process.execPath, [
+      '--no-warnings',
       '--experimental-package-map', '../package-map.json',
       '-e',
       `const dep = require('dep-a'); console.log(dep.default);`,
@@ -54,6 +57,7 @@ describe('--experimental-package-map CLI behavior', () => {
       encoding: 'utf8',
     });
 
+    assert.strictEqual(stderr, '');
     // Relative path ../package-map.json resolved from cwd (root/)
     assert.match(stdout, /dep-a-value/);
     assert.strictEqual(status, 0, stderr);
@@ -61,43 +65,15 @@ describe('--experimental-package-map CLI behavior', () => {
 
   it('accepts absolute path', () => {
     const { status, stderr } = spawnSync(process.execPath, [
-      '--experimental-package-map', fixtures.path('package-map/package-map.json'),
-      '-e',
-      `console.log('ok');`,
-    ], {
-      encoding: 'utf8',
-    });
-
-    assert.strictEqual(status, 0, stderr);
-  });
-
-  it('does not emit warning when flag not set', () => {
-    const { status, stderr } = spawnSync(process.execPath, [
-      '-e',
-      `console.log('ok');`,
-    ], {
-      encoding: 'utf8',
-    });
-
-    assert.doesNotMatch(stderr, /ExperimentalWarning/);
-    assert.doesNotMatch(stderr, /[Pp]ackage map/);
-    assert.strictEqual(status, 0, stderr);
-  });
-
-  it('can be combined with other flags', () => {
-    const { status, stdout, stderr } = spawnSync(process.execPath, [
-      '--experimental-package-map', fixtures.path('package-map/package-map.json'),
       '--no-warnings',
+      '--experimental-package-map', fixtures.path('package-map/package-map.json'),
       '-e',
-      `const dep = require('dep-a'); console.log(dep);`,
+      `console.log('ok');`,
     ], {
-      cwd: fixtures.path('package-map/root'),
       encoding: 'utf8',
     });
 
-    assert.match(stdout, /dep-a-value/);
-    // Warning should be suppressed
-    assert.doesNotMatch(stderr, /ExperimentalWarning/);
+    assert.strictEqual(stderr, '');
     assert.strictEqual(status, 0, stderr);
   });
 });

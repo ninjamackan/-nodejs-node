@@ -33,30 +33,35 @@ describe('ESM: --experimental-package-map', () => {
   describe('basic resolution', () => {
     it('resolves a direct dependency', async () => {
       const { code, stdout, stderr } = await spawnPromisified(execPath, [
+        '--no-warnings',
         '--experimental-package-map', packageMapPath,
         '--input-type=module',
         '--eval',
         `import dep from 'dep-a'; console.log(dep);`,
       ], { cwd: fixtures.path('package-map/root') });
 
+      assert.strictEqual(stderr, '');
       assert.match(stdout, /dep-a-value/);
       assert.strictEqual(code, 0, stderr);
     });
 
     it('resolves a subpath export', async () => {
       const { code, stdout, stderr } = await spawnPromisified(execPath, [
+        '--no-warnings',
         '--experimental-package-map', packageMapPath,
         '--input-type=module',
         '--eval',
         `import util from 'dep-a/lib/util'; console.log(util);`,
       ], { cwd: fixtures.path('package-map/root') });
 
+      assert.strictEqual(stderr, '');
       assert.match(stdout, /dep-a-util/);
       assert.strictEqual(code, 0, stderr);
     });
 
     it('resolves transitive dependency from allowed package', async () => {
       const { code, stdout, stderr } = await spawnPromisified(execPath, [
+        '--no-warnings',
         '--experimental-package-map', packageMapPath,
         '--input-type=module',
         '--eval',
@@ -64,6 +69,7 @@ describe('ESM: --experimental-package-map', () => {
         `import depB from 'dep-b'; console.log(depB);`,
       ], { cwd: fixtures.path('package-map/root') });
 
+      assert.strictEqual(stderr, '');
       assert.match(stdout, /dep-b using dep-a-value/);
       assert.strictEqual(code, 0, stderr);
     });
@@ -74,18 +80,21 @@ describe('ESM: --experimental-package-map', () => {
   describe('resolution boundaries', () => {
     it('falls back for builtin modules', async () => {
       const { code, stdout, stderr } = await spawnPromisified(execPath, [
+        '--no-warnings',
         '--experimental-package-map', packageMapPath,
         '--input-type=module',
         '--eval',
         `import fs from 'node:fs'; console.log(typeof fs.readFileSync);`,
       ], { cwd: fixtures.path('package-map/root') });
 
+      assert.strictEqual(stderr, '');
       assert.match(stdout, /function/);
       assert.strictEqual(code, 0, stderr);
     });
 
     it('throws when parent not in map', async () => {
       const { code, stderr } = await spawnPromisified(execPath, [
+        '--no-warnings',
         '--experimental-package-map', packageMapPath,
         '--input-type=module',
         '--eval',
@@ -102,6 +111,7 @@ describe('ESM: --experimental-package-map', () => {
   describe('error handling', () => {
     it('throws ERR_PACKAGE_MAP_INVALID for invalid JSON', async () => {
       const { code, stderr } = await spawnPromisified(execPath, [
+        '--no-warnings',
         '--experimental-package-map',
         fixtures.path('package-map/package-map-invalid-syntax.json'),
         '--input-type=module',
@@ -114,6 +124,7 @@ describe('ESM: --experimental-package-map', () => {
 
     it('throws ERR_PACKAGE_MAP_INVALID for missing packages field', async () => {
       const { code, stderr } = await spawnPromisified(execPath, [
+        '--no-warnings',
         '--experimental-package-map',
         fixtures.path('package-map/package-map-invalid-schema.json'),
         '--input-type=module',
@@ -127,6 +138,7 @@ describe('ESM: --experimental-package-map', () => {
 
     it('throws ERR_PACKAGE_MAP_KEY_NOT_FOUND for undefined dependency key', async () => {
       const { code, stderr } = await spawnPromisified(execPath, [
+        '--no-warnings',
         '--experimental-package-map',
         fixtures.path('package-map/package-map-missing-dep.json'),
         '--input-type=module',
@@ -140,6 +152,7 @@ describe('ESM: --experimental-package-map', () => {
 
     it('throws for non-existent map file', async () => {
       const { code, stderr } = await spawnPromisified(execPath, [
+        '--no-warnings',
         '--experimental-package-map', '/nonexistent/package-map.json',
         '--input-type=module',
         '--eval', `import x from 'dep-a';`,
@@ -152,6 +165,7 @@ describe('ESM: --experimental-package-map', () => {
 
     it('throws ERR_PACKAGE_MAP_INVALID for unsupported URL scheme in path', async () => {
       const { code, stderr } = await spawnPromisified(execPath, [
+        '--no-warnings',
         '--experimental-package-map',
         fixtures.path('package-map/package-map-https-path.json'),
         '--input-type=module',
@@ -166,18 +180,21 @@ describe('ESM: --experimental-package-map', () => {
 
     it('accepts file:// URLs in path', async () => {
       const { code, stdout, stderr } = await spawnPromisified(execPath, [
+        '--no-warnings',
         '--experimental-package-map', fileUrlFixturePath,
         '--input-type=module',
         '--eval',
         `import dep from 'dep-a'; console.log(dep);`,
       ], { cwd: fixtures.path('package-map/root') });
 
+      assert.strictEqual(stderr, '');
       assert.match(stdout, /dep-a-value/);
       assert.strictEqual(code, 0, stderr);
     });
 
     it('throws ERR_PACKAGE_MAP_INVALID for duplicate package paths', async () => {
       const { code, stderr } = await spawnPromisified(execPath, [
+        '--no-warnings',
         '--experimental-package-map',
         fixtures.path('package-map/package-map-duplicate-path.json'),
         '--input-type=module',
@@ -196,11 +213,13 @@ describe('ESM: --experimental-package-map', () => {
   describe('disabled by default', () => {
     it('has no impact when flag not set', async () => {
       const { code, stdout, stderr } = await spawnPromisified(execPath, [
+        '--no-warnings',
         '--input-type=module',
         '--eval',
         `import fs from 'node:fs'; console.log('ok');`,
       ]);
 
+      assert.strictEqual(stderr, '');
       assert.match(stdout, /ok/);
       assert.strictEqual(code, 0, stderr);
     });
@@ -211,24 +230,28 @@ describe('ESM: --experimental-package-map', () => {
   describe('package.json exports integration', () => {
     it('respects conditional exports (import)', async () => {
       const { code, stdout, stderr } = await spawnPromisified(execPath, [
+        '--no-warnings',
         '--experimental-package-map', packageMapPath,
         '--input-type=module',
         '--eval',
         `import { format } from 'dep-a'; console.log(format);`,
       ], { cwd: fixtures.path('package-map/root') });
 
+      assert.strictEqual(stderr, '');
       assert.match(stdout, /esm/);  // Should get ESM export
       assert.strictEqual(code, 0, stderr);
     });
 
     it('respects pattern exports', async () => {
       const { code, stdout, stderr } = await spawnPromisified(execPath, [
+        '--no-warnings',
         '--experimental-package-map', packageMapPath,
         '--input-type=module',
         '--eval',
         `import util from 'dep-a/lib/util'; console.log(util);`,
       ], { cwd: fixtures.path('package-map/root') });
 
+      assert.strictEqual(stderr, '');
       assert.match(stdout, /dep-a-util/);
       assert.strictEqual(code, 0, stderr);
     });
@@ -259,6 +282,7 @@ describe('ESM: --experimental-package-map', () => {
       // incorrectly matched as inside pkg (at ./pkg) just because
       // the string "./pkg-other" starts with "./pkg"
       const { code, stdout, stderr } = await spawnPromisified(execPath, [
+        '--no-warnings',
         '--experimental-package-map',
         fixtures.path('package-map/package-map-path-prefix.json'),
         '--input-type=module',
@@ -266,6 +290,7 @@ describe('ESM: --experimental-package-map', () => {
         `import pkg from 'pkg'; console.log(pkg);`,
       ], { cwd: fixtures.path('package-map/pkg-other') });
 
+      assert.strictEqual(stderr, '');
       assert.match(stdout, /pkg-value/);
       assert.strictEqual(code, 0, stderr);
     });
@@ -276,6 +301,7 @@ describe('ESM: --experimental-package-map', () => {
   describe('external package paths', () => {
     it('resolves packages outside the package map directory via relative paths', async () => {
       const { code, stdout, stderr } = await spawnPromisified(execPath, [
+        '--no-warnings',
         '--experimental-package-map',
         fixtures.path('package-map/nested-project/package-map-external-deps.json'),
         '--input-type=module',
@@ -283,6 +309,7 @@ describe('ESM: --experimental-package-map', () => {
         `import dep from 'dep-a'; console.log(dep);`,
       ], { cwd: fixtures.path('package-map/nested-project/src') });
 
+      assert.strictEqual(stderr, '');
       assert.match(stdout, /dep-a-value/);
       assert.strictEqual(code, 0, stderr);
     });
@@ -297,12 +324,14 @@ describe('ESM: --experimental-package-map', () => {
       // app-18 and app-19 both import 'react', but the package map wires
       // them to react@18 and react@19 respectively.
       const { code, stdout, stderr } = await spawnPromisified(execPath, [
+        '--no-warnings',
         '--experimental-package-map', versionForkMap,
         '--input-type=module',
         '--eval',
         `import app18 from 'app-18'; import app19 from 'app-19'; console.log(app18); console.log(app19);`,
       ], { cwd: fixtures.path('package-map/root') });
 
+      assert.strictEqual(stderr, '');
       assert.match(stdout, /app-18 using react 18/);
       assert.match(stdout, /app-19 using react 19/);
       assert.strictEqual(code, 0, stderr);
@@ -319,12 +348,14 @@ describe('ESM: --experimental-package-map', () => {
       // path (./root). The longest matching path should win, so code in
       // inner should resolve dep-a (inner's dep), not be treated as root.
       const { code, stdout, stderr } = await spawnPromisified(execPath, [
+        '--no-warnings',
         '--experimental-package-map', longestPathMap,
         '--input-type=module',
         '--eval',
         `import inner from 'inner'; console.log(inner);`,
       ], { cwd: fixtures.path('package-map/root') });
 
+      assert.strictEqual(stderr, '');
       assert.match(stdout, /inner using dep-a-value/);
       assert.strictEqual(code, 0, stderr);
     });
@@ -333,6 +364,7 @@ describe('ESM: --experimental-package-map', () => {
       // Root does not list dep-a in its dependencies, so importing it
       // from root should fail with ERR_MODULE_NOT_FOUND.
       const { code, stderr } = await spawnPromisified(execPath, [
+        '--no-warnings',
         '--experimental-package-map', longestPathMap,
         '--input-type=module',
         '--eval',

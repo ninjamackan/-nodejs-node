@@ -33,6 +33,7 @@ describe('CJS: --experimental-package-map', { concurrency: !process.env.TEST_PAR
   describe('basic resolution', () => {
     it('resolves require() through package map', () => {
       const { status, stdout, stderr } = spawnSync(process.execPath, [
+        '--no-warnings',
         '--experimental-package-map', packageMapPath,
         '-e',
         `const dep = require('dep-a'); console.log(dep.default);`,
@@ -41,12 +42,14 @@ describe('CJS: --experimental-package-map', { concurrency: !process.env.TEST_PAR
         encoding: 'utf8',
       });
 
+      assert.strictEqual(stderr, '');
       assert.match(stdout, /dep-a-value/);
       assert.strictEqual(status, 0, stderr);
     });
 
     it('resolves subpath require()', () => {
       const { status, stdout, stderr } = spawnSync(process.execPath, [
+        '--no-warnings',
         '--experimental-package-map', packageMapPath,
         '-e',
         `const util = require('dep-a/lib/util'); console.log(util.default);`,
@@ -55,12 +58,14 @@ describe('CJS: --experimental-package-map', { concurrency: !process.env.TEST_PAR
         encoding: 'utf8',
       });
 
+      assert.strictEqual(stderr, '');
       assert.match(stdout, /dep-a-util/);
       assert.strictEqual(status, 0, stderr);
     });
 
     it('resolves transitive dependencies', () => {
       const { status, stdout, stderr } = spawnSync(process.execPath, [
+        '--no-warnings',
         '--experimental-package-map', packageMapPath,
         '-e',
         `const depB = require('dep-b'); console.log(depB.default);`,
@@ -69,6 +74,7 @@ describe('CJS: --experimental-package-map', { concurrency: !process.env.TEST_PAR
         encoding: 'utf8',
       });
 
+      assert.strictEqual(stderr, '');
       assert.match(stdout, /dep-b using dep-a-value/);
       assert.strictEqual(status, 0, stderr);
     });
@@ -77,6 +83,7 @@ describe('CJS: --experimental-package-map', { concurrency: !process.env.TEST_PAR
   describe('resolution boundaries', () => {
     it('falls back for builtin modules', () => {
       const { status, stdout, stderr } = spawnSync(process.execPath, [
+        '--no-warnings',
         '--experimental-package-map', packageMapPath,
         '-e',
         `const fs = require('fs'); console.log(typeof fs.readFileSync);`,
@@ -85,12 +92,14 @@ describe('CJS: --experimental-package-map', { concurrency: !process.env.TEST_PAR
         encoding: 'utf8',
       });
 
+      assert.strictEqual(stderr, '');
       assert.match(stdout, /function/);
       assert.strictEqual(status, 0, stderr);
     });
 
     it('throws when parent not in map', () => {
       const { status, stderr } = spawnSync(process.execPath, [
+        '--no-warnings',
         '--experimental-package-map', packageMapPath,
         '-e',
         `require('dep-a');`,
@@ -107,6 +116,7 @@ describe('CJS: --experimental-package-map', { concurrency: !process.env.TEST_PAR
   describe('error handling', () => {
     it('throws for invalid JSON', () => {
       const { status, stderr } = spawnSync(process.execPath, [
+        '--no-warnings',
         '--experimental-package-map',
         fixtures.path('package-map/package-map-invalid-syntax.json'),
         '-e',
@@ -122,6 +132,7 @@ describe('CJS: --experimental-package-map', { concurrency: !process.env.TEST_PAR
 
     it('throws for missing packages field', () => {
       const { status, stderr } = spawnSync(process.execPath, [
+        '--no-warnings',
         '--experimental-package-map',
         fixtures.path('package-map/package-map-invalid-schema.json'),
         '-e',
@@ -154,6 +165,7 @@ describe('CJS: --experimental-package-map', { concurrency: !process.env.TEST_PAR
 
     it('accepts file:// URLs in path', () => {
       const { status, stdout, stderr } = spawnSync(process.execPath, [
+        '--no-warnings',
         '--experimental-package-map', fileUrlFixturePath,
         '-e',
         `const dep = require('dep-a'); console.log(dep.default);`,
@@ -162,12 +174,14 @@ describe('CJS: --experimental-package-map', { concurrency: !process.env.TEST_PAR
         encoding: 'utf8',
       });
 
+      assert.strictEqual(stderr, '');
       assert.match(stdout, /dep-a-value/);
       assert.strictEqual(status, 0, stderr);
     });
 
     it('throws for duplicate package paths', () => {
       const { status, stderr } = spawnSync(process.execPath, [
+        '--no-warnings',
         '--experimental-package-map',
         fixtures.path('package-map/package-map-duplicate-path.json'),
         '-e',
@@ -187,6 +201,7 @@ describe('CJS: --experimental-package-map', { concurrency: !process.env.TEST_PAR
   describe('conditional exports', () => {
     it('respects require condition in exports', () => {
       const { status, stdout, stderr } = spawnSync(process.execPath, [
+        '--no-warnings',
         '--experimental-package-map', packageMapPath,
         '-e',
         `const dep = require('dep-a'); console.log(dep.format);`,
@@ -195,6 +210,7 @@ describe('CJS: --experimental-package-map', { concurrency: !process.env.TEST_PAR
         encoding: 'utf8',
       });
 
+      assert.strictEqual(stderr, '');
       assert.match(stdout, /cjs/);  // Should get CJS export
       assert.strictEqual(status, 0, stderr);
     });
@@ -203,12 +219,14 @@ describe('CJS: --experimental-package-map', { concurrency: !process.env.TEST_PAR
   describe('disabled by default', () => {
     it('has no impact when flag not set', () => {
       const { status, stdout, stderr } = spawnSync(process.execPath, [
+        '--no-warnings',
         '-e',
         `const fs = require('fs'); console.log('ok');`,
       ], {
         encoding: 'utf8',
       });
 
+      assert.strictEqual(stderr, '');
       assert.match(stdout, /ok/);
       assert.strictEqual(status, 0, stderr);
     });
@@ -220,6 +238,7 @@ describe('CJS: --experimental-package-map', { concurrency: !process.env.TEST_PAR
       // incorrectly matched as inside pkg (at ./pkg) just because
       // the string "./pkg-other" starts with "./pkg"
       const { status, stdout, stderr } = spawnSync(process.execPath, [
+        '--no-warnings',
         '--experimental-package-map',
         fixtures.path('package-map/package-map-path-prefix.json'),
         '-e',
@@ -229,6 +248,7 @@ describe('CJS: --experimental-package-map', { concurrency: !process.env.TEST_PAR
         encoding: 'utf8',
       });
 
+      assert.strictEqual(stderr, '');
       assert.match(stdout, /pkg-value/);
       assert.strictEqual(status, 0, stderr);
     });
@@ -237,6 +257,7 @@ describe('CJS: --experimental-package-map', { concurrency: !process.env.TEST_PAR
   describe('external package paths', () => {
     it('resolves packages outside the package map directory via relative paths', () => {
       const { status, stdout, stderr } = spawnSync(process.execPath, [
+        '--no-warnings',
         '--experimental-package-map',
         fixtures.path('package-map/nested-project/package-map-external-deps.json'),
         '-e',
@@ -246,6 +267,7 @@ describe('CJS: --experimental-package-map', { concurrency: !process.env.TEST_PAR
         encoding: 'utf8',
       });
 
+      assert.strictEqual(stderr, '');
       assert.match(stdout, /dep-a-value/);
       assert.strictEqual(status, 0, stderr);
     });
@@ -258,6 +280,7 @@ describe('CJS: --experimental-package-map', { concurrency: !process.env.TEST_PAR
       // app-18 and app-19 both require 'react', but the package map wires
       // them to react@18 and react@19 respectively.
       const { status, stdout, stderr } = spawnSync(process.execPath, [
+        '--no-warnings',
         '--experimental-package-map', versionForkMap,
         '-e',
         `const app18 = require('app-18'); const app19 = require('app-19'); console.log(app18.default); console.log(app19.default);`,
@@ -266,6 +289,7 @@ describe('CJS: --experimental-package-map', { concurrency: !process.env.TEST_PAR
         encoding: 'utf8',
       });
 
+      assert.strictEqual(stderr, '');
       assert.match(stdout, /app-18 using react 18/);
       assert.match(stdout, /app-19 using react 19/);
       assert.strictEqual(status, 0, stderr);
@@ -280,6 +304,7 @@ describe('CJS: --experimental-package-map', { concurrency: !process.env.TEST_PAR
       // path (./root). The longest matching path should win, so code in
       // inner should resolve dep-a (inner's dep), not be treated as root.
       const { status, stdout, stderr } = spawnSync(process.execPath, [
+        '--no-warnings',
         '--experimental-package-map', longestPathMap,
         '-e',
         `const inner = require('inner'); console.log(inner.default);`,
@@ -288,6 +313,7 @@ describe('CJS: --experimental-package-map', { concurrency: !process.env.TEST_PAR
         encoding: 'utf8',
       });
 
+      assert.strictEqual(stderr, '');
       assert.match(stdout, /inner using dep-a-value/);
       assert.strictEqual(status, 0, stderr);
     });
@@ -296,6 +322,7 @@ describe('CJS: --experimental-package-map', { concurrency: !process.env.TEST_PAR
       // Root does not list dep-a in its dependencies, so requiring it
       // from root should fail with MODULE_NOT_FOUND.
       const { status, stderr } = spawnSync(process.execPath, [
+        '--no-warnings',
         '--experimental-package-map', longestPathMap,
         '-e',
         `require('dep-a');`,

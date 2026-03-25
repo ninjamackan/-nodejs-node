@@ -2,12 +2,9 @@
 const common = require('../common');
 const stream = require('stream');
 
-class Writable extends stream.Writable {
-  constructor() {
-    super();
-    this.prependListener = undefined;
-  }
+// Test that pipe() correctly uses prependListener for error handlers.
 
+class Writable extends stream.Writable {
   _write(chunk, end, cb) {
     cb();
   }

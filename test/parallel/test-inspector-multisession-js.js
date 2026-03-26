@@ -34,7 +34,7 @@ async function test() {
   await new Promise((resolve, reject) => {
     session1.post('Debugger.setBreakpointByUrl', {
       'lineNumber': 12,
-      'url': pathToFileURL(path.resolve(__dirname, __filename)).toString(),
+      'url': decodeURIComponent(pathToFileURL(path.resolve(__dirname, __filename)).toString()),
       'columnNumber': 0,
       'condition': ''
     }, (error, result) => {
